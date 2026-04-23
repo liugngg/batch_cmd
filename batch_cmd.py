@@ -67,11 +67,13 @@ def run_command(cmd_cfg, base_dir):
     for i, file in enumerate(files, 1):
         file_path = Path(file)
         replacements = {
-            "input": str(file_path.absolute()),
+            "input": str(file_path.absolute().as_posix()),
             # 获取除后缀外的完整输出文件名称
-            "name": str(file_path.with_suffix('')),
+            "fullname": str(file_path.with_suffix('').as_posix()),
+            "name": str(file_path.stem),
             "ext": str(file_path.suffix),
         }
+        logging.debug(str(file_path.resolve().with_suffix('').name))
         lst_cmd = [cmd_cfg["cli"]] + raw_args.split(' ')
         # 使用 safe_substitute 可以防止因缺少某个键而抛出 KeyError
         full_cmd = [Template(s).safe_substitute(replacements) for s in lst_cmd]
@@ -114,16 +116,19 @@ def run_command(cmd_cfg, base_dir):
 def main():
     # 1. 检查命令行参数作为 base_dir 的覆盖
     override_base_dir = sys.argv[1] if len(sys.argv) > 1 else None
-        # 2. 检查并加载配置文件
-    if not Path("config.yaml").exists():
+    config_file = Path(__file__).resolve().parent / "config.yaml"
+    print(f"使用配置文件: {config_file}\n")
+    # 2. 检查并加载配置文件
+    if not config_file.exists():
         # 默认生成新结构的配置
         default_config = {
+            "description": "如果输入文件为[d:\\test\\test.mp4]，则：${name}=test | ${fullname}=d:/test/test | ${ext}=.mp4",
             "commands": [
                 {
                     "name": "提取音频",
                     "description": "从视频中无损提取音频",
                     "cli": "ffmpeg.exe",
-                    "args": "-hide_banner -i ${input} -vn -c:a copy -v quiet -y ${name}.aac",
+                    "args": "-hide_banner -i ${input} -vn -c:a copy -v quiet -y ${fullname}.aac",
                     "base_dir": "D:/Video",
                     "extensions": [".mp4",".mkv",".avi", ".mov", ".wmv", ".flv", ".m4v", ".mpg", ".mpeg"],
                     "support_dir_process": False,
@@ -133,7 +138,7 @@ def main():
                     "name": "高质量CPU转码",
                     "description": "将视频转换成h265编码，cq=16",
                     "cli": "ffmpeg.exe",
-                    "args": "-hide_banner -i ${input} -c:v libx265 -preset medium -cq 16 -c:a copy -y ${name}_done.mp4",
+                    "args": "-hide_banner -i ${input} -c:v libx265 -preset medium -cq 16 -c:a copy -y ${fullname}_done.mp4",
                     "base_dir": "D:/Video",
                     "extensions": [".mp4",".mkv",".avi", ".mov", ".wmv", ".flv", ".m4v", ".mpg", ".mpeg"],
                     "support_dir_process": False,
@@ -172,11 +177,11 @@ def main():
                 }
             ]
         }
-        with open("config.yaml", 'w', encoding='utf-8') as f:
+        with open(config_file, 'w', encoding='utf-8') as f:
             yaml.dump(default_config, f, sort_keys=False, default_flow_style=None, allow_unicode=True)
         print(f"[*] 已生成默认配置文件 {'config.yaml'}，请修改后运行。")
         sys.exit(0)
-    with open("config.yaml", "r", encoding="utf-8") as f:
+    with open(config_file, "r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
     cmds = config["commands"]
     print("请选择命令 (输入数字，多个以空格分隔):")
