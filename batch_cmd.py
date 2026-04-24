@@ -116,7 +116,11 @@ def run_command(cmd_cfg, base_dir):
 def main():
     # 1. 检查命令行参数作为 base_dir 的覆盖
     override_base_dir = sys.argv[1] if len(sys.argv) > 1 else None
-    config_file = Path(__file__).resolve().parent / "config.yaml"
+    print(f"DEBUG: sys.arv[0] is: {sys.argv[0]} ")
+
+    # 判断是否在打包环境中运行，如是，则使用打包后的文件路径
+    config_file = Path(sys.argv[0]).resolve().parent / "config.yaml"
+
     print(f"使用配置文件: {config_file}\n")
     # 2. 检查并加载配置文件
     if not config_file.exists():

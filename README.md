@@ -8,8 +8,12 @@
 
 ## 2. 打包命令
 
-- 生成单文件格式
+- 生成单文件格式 (pyinstaller)
   `pyinstaller -i -F batch_cmd.py --clean -n batch_cmd`
+
+- 生成文件夹格式（Nuitka --standalone）
+- 如果你还没有在当前环境中安装 nuitka，你可以使用 --with 参数让 uv 临时安装并运行它，而无需手动 pip install
+  `uv run --with nuitka python -m nuitka --mingw64 --standalone --lto=yes --show-progress --output-dir=dist --remove-output batch_cmd.py`
 
 - 生成单文件格式（Nuitka --onefile自动压缩）
 - 如果你还没有在当前环境中安装 nuitka，你可以使用 --with 参数让 uv 临时安装并运行它，而无需手动 pip install
