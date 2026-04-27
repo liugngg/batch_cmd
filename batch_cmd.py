@@ -6,6 +6,7 @@ import logging
 import subprocess
 import yaml
 from string import Template
+import argparse
 
 def format_duration(seconds):
     """将秒数格式化为：X天X小时X分钟X秒"""
@@ -114,9 +115,13 @@ def run_command(cmd_cfg, base_dir):
     logging.info("#"*100)
 
 def main():
-    # 1. 检查命令行参数作为 base_dir 的覆盖
-    override_base_dir = sys.argv[1] if len(sys.argv) > 1 else None
-    print(f"DEBUG: sys.arv[0] is: {sys.argv[0]} ")
+    parser = argparse.ArgumentParser("命令行批量执行工具，后面-i1 -i2 可以添加批量命令执行的起始路径，默认为config.yaml里的配置路径")
+    parser.add_argument("-i1", "--i1", help="这是所选第1个命令的输入路径")
+    parser.add_argument("-i2", "--i2", help="这是所选第2个命令的输入路径")
+    parser.add_argument("-i3", "--i3", help="这是所选第3个命令的输入路径")
+    parser.add_argument("-i4", "--i4", help="这是所选第4个命令的输入路径")
+    parser.add_argument("-i5", "--i5", help="这是所选第5个命令的输入路径")
+    args = parser.parse_args()
 
     # 判断是否在打包环境中运行，如是，则使用打包后的文件路径
     config_file = Path(sys.argv[0]).resolve().parent / "config.yaml"
@@ -195,6 +200,8 @@ def main():
     cmd_indexes = [int(s) - 1 for s in selections if s.isdigit() and 0 <= int(s) - 1 < len(cmds)]
     for idx in cmd_indexes:
         cmd_cfg = cmds[idx]
+        arg_name = f"i{idx+1}"
+        override_base_dir = getattr(args, arg_name)
         base_dir = override_base_dir or cmd_cfg["base_dir"]
         setup_logging(base_dir)
         logging.info(f"\n--- 执行任务: {cmd_cfg['name']} ---")
