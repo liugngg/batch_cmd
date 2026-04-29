@@ -198,9 +198,9 @@ def main():
         print(f"{i}. {cmd['name']} - {cmd['description']}")
     selections = input("> ").split()
     cmd_indexes = [int(s) - 1 for s in selections if s.isdigit() and 0 <= int(s) - 1 < len(cmds)]
-    for idx in cmd_indexes:
+    for j, idx in enumerate(cmd_indexes, 1):
         cmd_cfg = cmds[idx]
-        arg_name = f"i{idx+1}"
+        arg_name = f"i{j}"
         override_base_dir = getattr(args, arg_name)
         base_dir = override_base_dir or cmd_cfg["base_dir"]
         setup_logging(base_dir)
